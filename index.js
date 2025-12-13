@@ -3,6 +3,10 @@ const app= express();
 const port= 8080;
 
 
+
+//require the coustomEroor class
+const CustomError= require("./customError");
+
 //------------Random Middlewares --------------------
 //Middlewares 1
 // app.use((req,res)=>{
@@ -88,12 +92,35 @@ const checkToken=(req,res,next)=>{
         }
         else{
             res.status(401).send("You entered wrong Token ??");
+   
             //throw error
             // throw new Error("You entered wrong Token ??");
         }
         
     }
 }
+
+//// learning about the error handling middlewares
+
+//This is for checking the error of custom error handling middleware
+
+app.use("/product",(req,res,next)=>{
+    let{name}= req.query;
+    if(name==="mobile" || name==="tv" || name==="fridge" || name==="oven"){
+        console.log("Product is available!!!");
+        next();
+    }
+    else{
+        if(name===undefined){
+            res.send("Please enter the product name...");
+        }
+        // throw new Error("Sorry , Product is not available");
+
+        //calling new defined customError class to send the error
+        throw new CustomError(400,"Sorry , Product is not available");
+    }
+
+});
 
 
 //Routes
@@ -122,13 +149,42 @@ app.get("/profile",middlewares,(req,res)=>{
     res.send("This is Welcome! You have access to your profile data.");
 });
 
+// learning about the error handling middlewares
+app.get("/err",(req,res)=>{
+    abcd=abcd;
+});
+
+//This is for checking the error of custom error handling middleware
+app.get("/product",(req,res)=>{
+    res.send("This is product page");
+});
+
+app.get("/admin",(req,res)=>{
+    throw new CustomError(403,"Access to the admin page is forbidden.");
+});
+
+// Error Handling Middlewares
+app.use((err,req,res,next)=>{
+    console.log(err);
+    console.log("----------error--------");
+    // next(err);
+    // res.send(err);
+    let{status=500,msg="Some network error"}=err;
+    res.status(status).send(msg);
+});
+
+// app.use((err,req,res,next)=>{
+//     console.log("-----------Error 2---------");
+//     next(err);
+// });
+
 
 
 
 //404 no page found middleware
 app.use((req,res)=>{
     res.status(404).send("Page Not Found");
-})
+});
 
 app.listen(port,()=>{
     console.log(`Server is running on port ${port}`);
